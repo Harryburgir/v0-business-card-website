@@ -8,12 +8,12 @@ export default function Home() {
   return (
     <main className="relative flex min-h-screen items-center overflow-hidden bg-[#0b0b09] text-white">
       <Image
-        src="/images/lidia-salon-hero-renewed.png"
-        alt="Kosmetyczka przygotowuje rytuał pielęgnacyjny w jasnym gabinecie salonu Lidia"
+        src="/images/lidia-welcome-portrait.png"
+        alt="Czarno-biały portret kobiety i mężczyzny w eleganckim stylu"
         fill
         priority
         sizes="100vw"
-        className="object-cover object-center opacity-45"
+        className="object-cover object-center opacity-35"
       />
       <div className="absolute inset-0 bg-gradient-to-br from-[#090806]/95 via-[#100e0a]/80 to-[#1a160d]/65" />
       <div className="relative mx-auto w-full max-w-7xl px-6 py-16 sm:px-10 lg:px-12">
