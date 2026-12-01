@@ -12,7 +12,7 @@ export async function Services({ location = "Bydgoszcz" }: { location?: string }
   );
 
   return (
-    <section id="uslugi" className="scroll-mt-24 bg-[#f4f1ec] px-6 py-24 sm:px-10 lg:py-32">
+    <section id="uslugi" className="scroll-mt-24 bg-secondary px-6 py-24 sm:px-10 lg:py-32">
       <div className="mx-auto max-w-7xl">
         <div className="mb-12 grid gap-8 md:grid-cols-[1fr_0.65fr] md:items-end">
           <div>
@@ -44,20 +44,20 @@ export async function Services({ location = "Bydgoszcz" }: { location?: string }
             <a
               key={category.id}
               href={`#${category.id}`}
-              className="rounded-full border border-[#d9d3ca] px-4 py-2 text-xs text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="rounded-full border border-border px-4 py-2 text-xs text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               {category.title}
             </a>
           ))}
         </div>
 
-        <div className="border-t border-[#d9d3ca]">
+        <div className="border-t border-border">
           {salonServiceCategories.map((category, index) => (
             <details
               key={category.id}
               id={category.id}
               open={index === 0 || index === 1}
-              className="group scroll-mt-24 border-b border-[#d9d3ca]"
+              className="group scroll-mt-24 border-b border-border"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
                 <div>
@@ -67,16 +67,16 @@ export async function Services({ location = "Bydgoszcz" }: { location?: string }
                   <h3 className="font-serif text-2xl font-normal text-foreground sm:text-3xl">{category.title}</h3>
                   <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{category.intro}</p>
                 </div>
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#d9d3ca] text-primary transition-transform group-open:rotate-180" aria-hidden="true">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border text-primary transition-transform group-open:rotate-180" aria-hidden="true">
                   <ArrowDown size={17} strokeWidth={1.4} />
                 </span>
               </summary>
 
-              <ul className="grid gap-px border-t border-[#d9d3ca] bg-[#d9d3ca] sm:grid-cols-2">
+              <ul className="grid gap-px border-t border-border bg-border sm:grid-cols-2">
                 {category.services.map((service) => {
                   const images = gallery[getServiceKey(category.id, service.name)] ?? [];
                   return (
-                    <li key={service.name} className="flex min-h-28 flex-col justify-between bg-[#f8f6f2] p-5 sm:p-6">
+                    <li key={service.name} className="flex min-h-28 flex-col justify-between bg-card p-5 sm:p-6">
                       <div className="flex items-start justify-between gap-4">
                         <h4 className="max-w-md text-sm font-medium leading-6 text-foreground">{service.name}</h4>
                         <span className="shrink-0 font-serif text-lg text-primary">{service.price}</span>
@@ -106,7 +106,7 @@ export async function Services({ location = "Bydgoszcz" }: { location?: string }
           ))}
         </div>
 
-        <div className="mt-8 flex flex-col items-start justify-between gap-5 border-t border-[#d9d3ca] pt-7 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col items-start justify-between gap-5 border-t border-border pt-7 sm:flex-row sm:items-center">
           <p className="max-w-2xl text-xs leading-6 text-muted-foreground">
             Zestawienie obejmuje {serviceCount} pozycji widocznych w ofercie Booksy. Cennik i dostępność mogą się zmieniać; przy pakietach endermologii Booksy pokazuje różne kwoty — aktualne warunki potwierdź przed rezerwacją.
           </p>
