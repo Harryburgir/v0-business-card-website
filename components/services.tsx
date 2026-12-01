@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUpRight, Clock3, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { booksyUrl, salonServiceCategories } from "@/lib/salon-services";
 
-export function Services() {
+export function Services({ location = "Bydgoszcz" }: { location?: string }) {
   const serviceCount = salonServiceCategories.reduce(
     (total, category) => total + category.services.length,
     0,
@@ -15,7 +15,7 @@ export function Services() {
           <div>
             <p className="mb-4 flex items-center gap-2 text-xs uppercase tracking-[0.28em] text-primary">
               <Sparkles size={14} aria-hidden="true" />
-              Oferta salonu · Bydgoszcz
+              Oferta salonu · {location}
             </p>
             <h2 className="font-serif text-4xl font-light leading-tight text-foreground sm:text-5xl lg:text-6xl">
               Znajdź chwilę<br className="hidden sm:block" /> dla siebie

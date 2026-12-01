@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
 
-export function Hero() {
+export function Hero({ location = "" }: { location?: string }) {
   return (
     <section className="relative flex min-h-[min(850px,100svh)] items-center overflow-hidden bg-foreground pt-24">
       <Image
@@ -16,7 +16,7 @@ export function Hero() {
       <div className="absolute inset-0 bg-gradient-to-r from-[#1d211d]/80 via-[#1d211d]/45 to-[#1d211d]/10" />
       <div className="relative mx-auto w-full max-w-7xl px-6 py-28 sm:px-10 lg:px-12">
         <div className="max-w-2xl text-white">
-          <p className="mb-6 text-xs uppercase tracking-[0.32em] text-white/80">Lidia · Salon Kosmetyczny</p>
+          <p className="mb-6 text-xs uppercase tracking-[0.32em] text-white/80">Lidia · Salon Kosmetyczny{location ? ` · ${location}` : ""}</p>
           <h1 className="font-serif text-5xl font-light leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
             Chwila dla Ciebie.<br />
             <span className="italic text-[#e7cfc4]">Piękno w Twoim rytmie.</span>
