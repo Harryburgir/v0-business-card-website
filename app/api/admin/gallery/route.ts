@@ -21,7 +21,9 @@ function isSameOrigin(request: NextRequest) {
     const originHost = new URL(origin).host.toLowerCase();
     const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim().toLowerCase();
     const requestHost = forwardedHost || request.headers.get("host")?.toLowerCase();
-    return Boolean(requestHost && originHost === requestHost);
+    if (requestHost && originHost === requestHost) return true;
+
+    return request.headers.get("sec-fetch-site") === "same-origin";
   } catch {
     return false;
   }
