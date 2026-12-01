@@ -1,10 +1,7 @@
 import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
 import { About } from "@/components/about";
-import { Categories } from "@/components/categories";
-import { Collections } from "@/components/collections";
-import { Products } from "@/components/products";
-import { LadebebeSection } from "@/components/ladebebe-section";
+import { Services } from "@/components/services";
 import { ContactForm } from "@/components/contact-form";
 import { Footer } from "@/components/footer";
 
@@ -15,10 +12,7 @@ export default function Home() {
       <main>
         <Hero />
         <About />
-        <Products />
-        <Categories />
-        <Collections />
-        <LadebebeSection />
+        <Services />
         <ContactForm />
       </main>
       <Footer />
