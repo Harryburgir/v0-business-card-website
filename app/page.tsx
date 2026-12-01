@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 const locations = [
   { slug: "fordon", name: "Fordon", note: "Bydgoszcz · Fordon" },
@@ -12,8 +13,8 @@ export default function Home() {
   return (
     <main className="relative flex min-h-screen items-center overflow-hidden bg-[#26251f] text-white">
       <Image
-        src="/images/lidia-salon-hero.png"
-        alt="Przytulne wnętrze salonu kosmetycznego Lidia"
+        src="/images/lidia-salon-hero-renewed.png"
+        alt="Kosmetyczka przygotowuje rytuał pielęgnacyjny w jasnym gabinecie salonu Lidia"
         fill
         priority
         sizes="100vw"
@@ -21,10 +22,10 @@ export default function Home() {
       />
       <div className="absolute inset-0 bg-gradient-to-br from-[#211f1c]/90 via-[#292720]/75 to-[#4c453d]/60" />
       <div className="relative mx-auto w-full max-w-7xl px-6 py-16 sm:px-10 lg:px-12">
-        <header className="mb-16 flex items-center gap-3">
-          <span className="font-serif text-3xl tracking-wide">Lidia</span>
-          <span className="h-8 w-px bg-white/30" aria-hidden="true" />
-          <span className="text-[10px] uppercase leading-4 tracking-[0.22em] text-white/70">Salon<br />Kosmetyczny</span>
+        <header className="mb-16 flex items-center">
+          <Link href="/" className="rounded-sm bg-black p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e7cfc4]" aria-label="Lidia Salon Kosmetyczny — strona główna">
+            <BrandLogo />
+          </Link>
         </header>
 
         <div className="max-w-3xl">
