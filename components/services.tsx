@@ -1,69 +1,109 @@
-import { ArrowUpRight, Flower2, Hand, ScanFace, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Clock3, Sparkles } from "lucide-react";
 import Link from "next/link";
-
-const services = [
-  {
-    number: "01",
-    icon: ScanFace,
-    title: "Pielęgnacja twarzy",
-    description: "Zabiegi pielęgnacyjne dobrane do potrzeb i kondycji Twojej skóry.",
-    detail: "Oczyszczanie · Nawilżanie · Odżywienie",
-  },
-  {
-    number: "02",
-    icon: Sparkles,
-    title: "Kosmetologia",
-    description: "Indywidualna pielęgnacja i chwila świadomego odpoczynku.",
-    detail: "Konsultacja · Pielęgnacja · Regeneracja",
-  },
-  {
-    number: "03",
-    icon: Flower2,
-    title: "Stylizacja brwi i rzęs",
-    description: "Podkreślenie naturalnej oprawy oczu z dbałością o subtelny efekt.",
-    detail: "Stylizacja · Pielęgnacja",
-  },
-  {
-    number: "04",
-    icon: Hand,
-    title: "Manicure",
-    description: "Zadbane dłonie i estetyczny manicure na co dzień i na wyjątkowe okazje.",
-    detail: "Pielęgnacja dłoni · Manicure",
-  },
-];
+import { booksyUrl, salonServiceCategories } from "@/lib/salon-services";
 
 export function Services() {
+  const serviceCount = salonServiceCategories.reduce(
+    (total, category) => total + category.services.length,
+    0,
+  );
+
   return (
     <section id="uslugi" className="scroll-mt-24 bg-[#f4f1ec] px-6 py-24 sm:px-10 lg:py-32">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-14 grid gap-6 md:grid-cols-[1fr_0.7fr] md:items-end">
+        <div className="mb-12 grid gap-8 md:grid-cols-[1fr_0.65fr] md:items-end">
           <div>
-            <p className="mb-4 text-xs uppercase tracking-[0.28em] text-primary">Oferta salonu</p>
-            <h2 className="font-serif text-4xl font-light leading-tight text-foreground sm:text-5xl lg:text-6xl">Pielęgnacja, która<br className="hidden sm:block" /> zaczyna się od Ciebie</h2>
+            <p className="mb-4 flex items-center gap-2 text-xs uppercase tracking-[0.28em] text-primary">
+              <Sparkles size={14} aria-hidden="true" />
+              Oferta salonu · Bydgoszcz
+            </p>
+            <h2 className="font-serif text-4xl font-light leading-tight text-foreground sm:text-5xl lg:text-6xl">
+              Znajdź chwilę<br className="hidden sm:block" /> dla siebie
+            </h2>
           </div>
-          <p className="max-w-md text-base leading-7 text-muted-foreground">
-            Każda skóra i każda potrzeba są inne. Wspólnie wybierzemy pielęgnację, w której poczujesz się dobrze.
-          </p>
+          <div>
+            <p className="max-w-md text-base leading-7 text-muted-foreground">
+              Od stylizacji paznokci i rzęs po masaże oraz pielęgnację twarzy. Przejrzyj ofertę i wybierz usługę dla siebie.
+            </p>
+            <Link
+              href={booksyUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-5 inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-foreground transition-colors hover:text-primary"
+            >
+              Rezerwuj wizytę na Booksy <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
-        <div className="grid border-l border-t border-[#d9d3ca] sm:grid-cols-2">
-          {services.map(({ number, icon: Icon, title, description, detail }) => (
-            <article key={number} className="group flex min-h-64 flex-col border-b border-r border-[#d9d3ca] bg-background/50 p-7 transition-colors hover:bg-background sm:p-9">
-              <div className="flex items-center justify-between">
-                <span className="font-serif text-sm text-primary">{number}</span>
-                <Icon className="text-primary" size={22} strokeWidth={1.3} aria-hidden="true" />
-              </div>
-              <h3 className="mt-8 font-serif text-2xl font-normal text-foreground">{title}</h3>
-              <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">{description}</p>
-              <p className="mt-auto pt-6 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{detail}</p>
-            </article>
+        <div className="mb-8 flex flex-wrap gap-2" aria-label="Kategorie usług">
+          {salonServiceCategories.map((category) => (
+            <a
+              key={category.id}
+              href={`#${category.id}`}
+              className="rounded-full border border-[#d9d3ca] px-4 py-2 text-xs text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              {category.title}
+            </a>
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-5 border-t border-[#d9d3ca] pt-8 sm:flex-row sm:items-center">
-          <p className="max-w-xl text-sm leading-6 text-muted-foreground">Zakres zabiegu i szczegóły ustalamy indywidualnie podczas konsultacji.</p>
-          <Link href="#kontakt" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-foreground transition-colors hover:text-primary">
-            Zapytaj o usługę <ArrowUpRight size={16} aria-hidden="true" />
+        <div className="border-t border-[#d9d3ca]">
+          {salonServiceCategories.map((category, index) => (
+            <details
+              key={category.id}
+              id={category.id}
+              open={index === 0 || index === 1}
+              className="group scroll-mt-24 border-b border-[#d9d3ca]"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                <div>
+                  <span className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-primary">
+                    {String(index + 1).padStart(2, "0")} · {category.services.length} usług
+                  </span>
+                  <h3 className="font-serif text-2xl font-normal text-foreground sm:text-3xl">{category.title}</h3>
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{category.intro}</p>
+                </div>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#d9d3ca] text-primary transition-transform group-open:rotate-180" aria-hidden="true">
+                  <ArrowDown size={17} strokeWidth={1.4} />
+                </span>
+              </summary>
+
+              <ul className="grid gap-px border-t border-[#d9d3ca] bg-[#d9d3ca] sm:grid-cols-2">
+                {category.services.map((service) => (
+                  <li key={service.name} className="flex min-h-28 flex-col justify-between bg-[#f8f6f2] p-5 sm:p-6">
+                    <div className="flex items-start justify-between gap-4">
+                      <h4 className="max-w-md text-sm font-medium leading-6 text-foreground">{service.name}</h4>
+                      <span className="shrink-0 font-serif text-lg text-primary">{service.price}</span>
+                    </div>
+                    {(service.duration || service.note) && (
+                      <div className="mt-3">
+                        {service.duration && (
+                          <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                            <Clock3 size={12} aria-hidden="true" /> {service.duration}
+                          </p>
+                        )}
+                        {service.note && <p className="mt-2 text-xs leading-5 text-muted-foreground">{service.note}</p>}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
+
+        <div className="mt-8 flex flex-col items-start justify-between gap-5 border-t border-[#d9d3ca] pt-7 sm:flex-row sm:items-center">
+          <p className="max-w-2xl text-xs leading-6 text-muted-foreground">
+            Zestawienie obejmuje {serviceCount} pozycji widocznych w ofercie Booksy. Cennik i dostępność mogą się zmieniać; przy pakietach endermologii Booksy pokazuje różne kwoty — aktualne warunki potwierdź przed rezerwacją.
+          </p>
+          <Link
+            href={booksyUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex shrink-0 items-center gap-2 text-xs uppercase tracking-[0.16em] text-foreground transition-colors hover:text-primary"
+          >
+            Sprawdź dostępne terminy <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>
       </div>
