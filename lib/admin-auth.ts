@@ -1,7 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
-export const adminCookieName = "lidia_admin_session";
+export const adminCookieName = "lidia_admin_session_v2";
+export const legacyAdminCookieName = "lidia_admin_session";
 const sessionDurationSeconds = 60 * 60 * 8;
 
 function sign(value: string, password: string) {
