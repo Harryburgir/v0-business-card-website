@@ -26,8 +26,9 @@ export async function POST(request: NextRequest) {
   const response = NextResponse.json({ authenticated: true });
   response.cookies.set(adminCookieName, session.value, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    secure: true,
+    sameSite: "none",
+    partitioned: true,
     path: "/",
     expires: new Date(session.expiresAt * 1000),
   });
@@ -38,8 +39,9 @@ export async function DELETE() {
   const response = NextResponse.json({ authenticated: false });
   response.cookies.set(adminCookieName, "", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    secure: true,
+    sameSite: "none",
+    partitioned: true,
     path: "/",
     maxAge: 0,
   });
