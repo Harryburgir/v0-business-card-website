@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Phone } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
-import { salonLocations, salonPhoneDisplay, salonPhoneHref } from "@/lib/salon-locations";
+import { LocationTabs } from "@/components/location-tabs";
+import { salonPhoneDisplay, salonPhoneHref } from "@/lib/salon-locations";
 
 export default function Home() {
   return (
@@ -40,24 +41,7 @@ export default function Home() {
 
         <section aria-labelledby="location-heading" className="mt-12">
           <h2 id="location-heading" className="mb-5 text-xs uppercase tracking-[0.22em] text-white/65">Wybierz lokalizację</h2>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {salonLocations.map((location, index) => (
-              <Link
-                key={location.slug}
-                href={`/${location.slug}`}
-                className="group flex min-h-36 flex-col justify-between border border-white/25 bg-white/[0.07] p-5 backdrop-blur-sm transition-colors hover:border-primary hover:bg-white/[0.13] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:p-6"
-              >
-                <span className="text-[10px] tracking-[0.22em] text-white/45">0{index + 1}</span>
-                <span className="flex items-end justify-between gap-3">
-                  <span>
-                    <span className="block font-serif text-3xl font-light">{location.name}</span>
-                    <span className="mt-1 block text-xs text-white/60">{location.address}</span>
-                  </span>
-                  <ArrowUpRight size={19} className="mb-1 text-primary transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" />
-                </span>
-              </Link>
-            ))}
-          </div>
+          <LocationTabs />
         </section>
         <p className="mt-12 text-[10px] uppercase tracking-[0.2em] text-white/45">Zadbaj o siebie · Lidia Salon Kosmetyczny</p>
       </div>
