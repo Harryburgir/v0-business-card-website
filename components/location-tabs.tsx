@@ -20,7 +20,7 @@ export function LocationTabs() {
     : { type: "spring" as const, stiffness: 400, damping: 30 };
   const contentTransition = prefersReducedMotion
     ? { duration: 0 }
-    : { duration: 0.25, ease: "easeOut" as const };
+    : { duration: 0.6, ease: [0.83, 0, 0.17, 1] as const };
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let nextIndex: number | null = null;
@@ -85,7 +85,7 @@ export function LocationTabs() {
         role="tabpanel"
         aria-labelledby={`location-tab-${activeLocation.slug}`}
         tabIndex={0}
-        className="border border-white/15 bg-white/[0.06] backdrop-blur-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        className="overflow-hidden border border-white/15 bg-white/[0.06] backdrop-blur-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -93,23 +93,42 @@ export function LocationTabs() {
             initial={
               prefersReducedMotion
                 ? false
-                : { opacity: 0, filter: "blur(4px)", y: 8 }
+                : { opacity: 0, y: 40, scale: 0.95, borderRadius: "24px" }
             }
-            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+            animate={{ opacity: 1, y: 0, scale: 1, borderRadius: "0px" }}
             exit={
               prefersReducedMotion
                 ? undefined
-                : { opacity: 0, filter: "blur(4px)", y: -4 }
+                : { opacity: 0, y: -24, scale: 0.98, borderRadius: "24px" }
             }
             transition={contentTransition}
-            className="flex min-h-36 flex-col justify-between gap-6 p-5 sm:flex-row sm:items-end sm:p-7"
+            className="flex min-h-36 w-full flex-col justify-between gap-6 overflow-hidden p-5 sm:flex-row sm:items-end sm:p-7"
           >
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-primary">
                 0{activeIndex + 1} / 03 · Salon
               </p>
-              <h3 className="mt-3 font-serif text-3xl font-light sm:text-4xl">
-                {activeLocation.name}
+              <h3
+                aria-label={activeLocation.name}
+                className="mt-3 font-serif text-3xl font-light sm:text-4xl"
+              >
+                <span aria-hidden="true" className="inline-flex">
+                  {Array.from(activeLocation.name).map((character, index) => (
+                    <span key={`${character}-${index}`} className="inline-block overflow-hidden align-bottom">
+                      <motion.span
+                        initial={prefersReducedMotion ? false : { y: "110%" }}
+                        animate={{ y: "0%" }}
+                        transition={{
+                          ...contentTransition,
+                          delay: prefersReducedMotion ? 0 : index * 0.025,
+                        }}
+                        className="inline-block"
+                      >
+                        {character === " " ? "\u00a0" : character}
+                      </motion.span>
+                    </span>
+                  ))}
+                </span>
               </h3>
               <p className="mt-2 flex items-start gap-2 text-sm text-white/70">
                 <MapPin size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
