@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Heart, Leaf, Sparkles } from "lucide-react";
 
 const values = [
-  { icon: Heart, title: "Uważność", text: "Zaczynamy od rozmowy o Twoich potrzebach." },
+  { icon: Heart, title: "Uważność", text: "Zaczynam od rozmowy o Twoich potrzebach." },
   { icon: Leaf, title: "Dopasowanie", text: "Pielęgnacja dobierana do Ciebie i Twojej skóry." },
   { icon: Sparkles, title: "Czas dla siebie", text: "Spokojna przestrzeń, w której możesz zwolnić." },
 ];
@@ -18,9 +18,13 @@ export function About() {
         <div>
           <p className="mb-4 text-xs uppercase tracking-[0.28em] text-primary">Poznaj Lidia Salon</p>
           <h2 className="font-serif text-4xl font-light leading-tight text-foreground sm:text-5xl">Twoje miejsce na<br /><span className="italic">mały reset</span></h2>
-          <p className="mt-7 text-base leading-7 text-muted-foreground">
-            W Lidia Salonie Kosmetycznym pielęgnacja to coś więcej niż zabieg — to spokojny moment, w którym możesz skupić się na sobie. Zależy nam na indywidualnym podejściu, komforcie i naturalnym efekcie.
-          </p>
+          <div className="mt-7 space-y-4 text-base leading-7 text-muted-foreground">
+            <p>Kosmetyka to dla mnie coś więcej niż pielęgnacja – to pasja, troska o piękno i chwila wytchnienia dla siebie.</p>
+            <p>Wierzę, że każda kobieta jest wyjątkowa, a moim zadaniem jest podkreślać jej naturalne piękno, dbać o potrzeby skóry i pomagać jej zachować zdrowy, promienny wygląd.</p>
+            <p>Nieustannie rozwijam swoje umiejętności, poszerzam wiedzę i dobieram zabiegi indywidualnie, aby każda wizyta była połączeniem profesjonalnej pielęgnacji, relaksu i dobrego samopoczucia.</p>
+            <p>Chcę, aby mój gabinet był miejscem, w którym poczujesz się wyjątkowo, znajdziesz chwilę dla siebie i wyjdziesz z uśmiechem.</p>
+            <p>Bo każda kobieta jest wyjątkowa. Piękno nie zna wieku.</p>
+          </div>
           <div className="mt-10 grid gap-6 border-t border-border pt-7 sm:grid-cols-3">
             {values.map(({ icon: Icon, title, text }) => (
               <div key={title}>
