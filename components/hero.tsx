@@ -6,12 +6,12 @@ export function Hero({ location = "" }: { location?: string }) {
   return (
     <section className="relative flex min-h-[min(850px,100svh)] items-center overflow-hidden bg-background pt-24">
       <Image
-        src="/images/lidia-salon-hero-renewed.png"
-        alt="Spokojny rytuał pielęgnacyjny w jasnym, eleganckim gabinecie kosmetycznym"
+        src="/images/lidia-welcome-portrait.png"
+        alt="Czarno-biały portret kobiety i mężczyzny w eleganckim stylu"
         fill
         priority
         sizes="100vw"
-        className="object-cover object-[70%_center]"
+        className="object-cover object-center opacity-35"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-[#090806]/90 via-[#100e0a]/60 to-[#14110b]/20" />
       <div className="relative mx-auto w-full max-w-7xl px-6 py-28 sm:px-10 lg:px-12">
