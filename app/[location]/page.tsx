@@ -6,6 +6,8 @@ import { Services } from "@/components/services";
 import { ContactForm } from "@/components/contact-form";
 import { Footer } from "@/components/footer";
 
+export const dynamic = "force-dynamic";
+
 const locations: Record<string, { name: string; label: string }> = {
   fordon: { name: "Fordon", label: "Bydgoszcz · Fordon" },
   bydgoszcz: { name: "Bydgoszcz", label: "Bydgoszcz" },

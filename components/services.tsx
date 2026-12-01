@@ -1,8 +1,11 @@
 import { ArrowDown, ArrowUpRight, Clock3, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { booksyUrl, salonServiceCategories } from "@/lib/salon-services";
+import { readServiceGallery } from "@/lib/service-gallery";
+import { getServiceKey } from "@/lib/service-key";
 
-export function Services({ location = "Bydgoszcz" }: { location?: string }) {
+export async function Services({ location = "Bydgoszcz" }: { location?: string }) {
+  const gallery = await readServiceGallery();
   const serviceCount = salonServiceCategories.reduce(
     (total, category) => total + category.services.length,
     0,
@@ -70,24 +73,34 @@ export function Services({ location = "Bydgoszcz" }: { location?: string }) {
               </summary>
 
               <ul className="grid gap-px border-t border-[#d9d3ca] bg-[#d9d3ca] sm:grid-cols-2">
-                {category.services.map((service) => (
-                  <li key={service.name} className="flex min-h-28 flex-col justify-between bg-[#f8f6f2] p-5 sm:p-6">
-                    <div className="flex items-start justify-between gap-4">
-                      <h4 className="max-w-md text-sm font-medium leading-6 text-foreground">{service.name}</h4>
-                      <span className="shrink-0 font-serif text-lg text-primary">{service.price}</span>
-                    </div>
-                    {(service.duration || service.note) && (
-                      <div className="mt-3">
-                        {service.duration && (
-                          <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                            <Clock3 size={12} aria-hidden="true" /> {service.duration}
-                          </p>
-                        )}
-                        {service.note && <p className="mt-2 text-xs leading-5 text-muted-foreground">{service.note}</p>}
+                {category.services.map((service) => {
+                  const images = gallery[getServiceKey(category.id, service.name)] ?? [];
+                  return (
+                    <li key={service.name} className="flex min-h-28 flex-col justify-between bg-[#f8f6f2] p-5 sm:p-6">
+                      <div className="flex items-start justify-between gap-4">
+                        <h4 className="max-w-md text-sm font-medium leading-6 text-foreground">{service.name}</h4>
+                        <span className="shrink-0 font-serif text-lg text-primary">{service.price}</span>
                       </div>
-                    )}
-                  </li>
-                ))}
+                      {(service.duration || service.note) && (
+                        <div className="mt-3">
+                          {service.duration && (
+                            <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                              <Clock3 size={12} aria-hidden="true" /> {service.duration}
+                            </p>
+                          )}
+                          {service.note && <p className="mt-2 text-xs leading-5 text-muted-foreground">{service.note}</p>}
+                        </div>
+                      )}
+                      {images.length > 0 && (
+                        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                          {images.map((image) => (
+                            <img key={image.pathname} src={image.url} alt={`Realizacja: ${service.name}`} loading="lazy" className="aspect-square w-full object-cover" />
+                          ))}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </details>
           ))}
