@@ -59,12 +59,16 @@ export async function POST(request: NextRequest) {
     const gallery = await readServiceGallery();
     const extension = imageTypes[file.type];
     const blob = await put(`salon-gallery/photos/${crypto.randomUUID()}.${extension}`, file, {
-      access: "public",
+      access: "private",
       addRandomSuffix: false,
       contentType: file.type,
       cacheControlMaxAge: 60 * 60 * 24 * 30,
     });
-    const image = { pathname: blob.pathname, url: blob.url, uploadedAt: new Date().toISOString() };
+    const image = {
+      pathname: blob.pathname,
+      url: `/api/gallery?pathname=${encodeURIComponent(blob.pathname)}`,
+      uploadedAt: new Date().toISOString(),
+    };
     gallery[serviceKey] = [...(gallery[serviceKey] ?? []), image];
     await writeServiceGallery(gallery);
     return NextResponse.json({ image }, { status: 201 });
@@ -91,11 +95,18 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
-    const gallery = await readServiceGallery();
-    const images = gallery[serviceKey] ?? [];
-    const image = images.find((item) => item.pathname === pathname);
+    let gallery = await readServiceGallery();
+    let images = gallery[serviceKey] ?? [];
+    let image = images.find((item) => item.pathname === pathname);
+    for (const delayMs of [100, 250]) {
+      if (image) break;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      gallery = await readServiceGallery();
+      images = gallery[serviceKey] ?? [];
+      image = images.find((item) => item.pathname === pathname);
+    }
     if (!image) return NextResponse.json({ error: "Nie znaleziono zdjęcia." }, { status: 404 });
-    await del(image.url);
+    await del(image.pathname);
     gallery[serviceKey] = images.filter((item) => item.pathname !== pathname);
     await writeServiceGallery(gallery);
     return NextResponse.json({ success: true });

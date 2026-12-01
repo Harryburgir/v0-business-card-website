@@ -1,4 +1,4 @@
-import { list, put } from "@vercel/blob";
+import { get, put } from "@vercel/blob";
 import { salonServiceCategories } from "@/lib/salon-services";
 import { getServiceKey } from "@/lib/service-key";
 
@@ -22,14 +22,10 @@ export async function readServiceGallery(): Promise<ServiceGallery> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return {};
 
   try {
-    const { blobs } = await list({ prefix: galleryManifestPath, limit: 1 });
-    const manifest = blobs.find((blob) => blob.pathname === galleryManifestPath);
-    if (!manifest) return {};
+    const storedManifest = await get(galleryManifestPath, { access: "private", useCache: false });
+    if (!storedManifest) return {};
 
-    const response = await fetch(manifest.url, { cache: "no-store" });
-    if (!response.ok) return {};
-
-    const data: unknown = await response.json();
+    const data: unknown = await new Response(storedManifest.stream).json();
     if (!data || typeof data !== "object" || Array.isArray(data)) return {};
     return data as ServiceGallery;
   } catch (error) {
@@ -40,10 +36,10 @@ export async function readServiceGallery(): Promise<ServiceGallery> {
 
 export async function writeServiceGallery(gallery: ServiceGallery) {
   await put(galleryManifestPath, JSON.stringify(gallery), {
-    access: "public",
+    access: "private",
     addRandomSuffix: false,
     allowOverwrite: true,
     contentType: "application/json",
-    cacheControlMaxAge: 0,
+    cacheControlMaxAge: 60,
   });
 }
