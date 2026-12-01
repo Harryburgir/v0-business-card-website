@@ -15,7 +15,16 @@ const imageTypes: Record<string, string> = {
 
 function isSameOrigin(request: NextRequest) {
   const origin = request.headers.get("origin");
-  return !origin || origin === request.nextUrl.origin;
+  if (!origin) return true;
+
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim().toLowerCase();
+    const requestHost = forwardedHost || request.headers.get("host")?.toLowerCase();
+    return Boolean(requestHost && originHost === requestHost);
+  } catch {
+    return false;
+  }
 }
 
 export async function GET() {
