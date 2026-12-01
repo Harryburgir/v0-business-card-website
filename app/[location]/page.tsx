@@ -5,22 +5,17 @@ import { About } from "@/components/about";
 import { Services } from "@/components/services";
 import { ContactForm } from "@/components/contact-form";
 import { Footer } from "@/components/footer";
+import { salonLocations } from "@/lib/salon-locations";
 
 export const dynamic = "force-dynamic";
 
-const locations: Record<string, { name: string; label: string }> = {
-  fordon: { name: "Fordon", label: "Bydgoszcz · Fordon" },
-  bydgoszcz: { name: "Bydgoszcz", label: "Bydgoszcz" },
-  osielsko: { name: "Osielsko", label: "Osielsko" },
-};
-
 export function generateStaticParams() {
-  return Object.keys(locations).map((location) => ({ location }));
+  return salonLocations.map(({ slug }) => ({ location: slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ location: string }> }) {
   const { location } = await params;
-  const selected = locations[location];
+  const selected = salonLocations.find((item) => item.slug === location);
   if (!selected) return {};
   return {
     title: `Lidia Salon Kosmetyczny · ${selected.name}`,
@@ -30,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ location:
 
 export default async function LocationPage({ params }: { params: Promise<{ location: string }> }) {
   const { location } = await params;
-  const selected = locations[location];
+  const selected = salonLocations.find((item) => item.slug === location);
   if (!selected) notFound();
 
   return (
@@ -40,7 +35,7 @@ export default async function LocationPage({ params }: { params: Promise<{ locat
         <Hero location={selected.name} />
         <About />
         <Services location={selected.label} />
-        <ContactForm />
+        <ContactForm address={selected.address} />
       </main>
       <Footer />
     </>

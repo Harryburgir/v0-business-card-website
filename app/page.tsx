@@ -1,13 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin, Phone } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
-
-const locations = [
-  { slug: "fordon", name: "Fordon", note: "Bydgoszcz · Fordon" },
-  { slug: "bydgoszcz", name: "Bydgoszcz", note: "Centrum miasta" },
-  { slug: "osielsko", name: "Osielsko", note: "Osielsko i okolice" },
-];
+import { salonLocations, salonPhoneDisplay, salonPhoneHref } from "@/lib/salon-locations";
 
 export default function Home() {
   return (
@@ -38,12 +33,15 @@ export default function Home() {
           <p className="mt-6 max-w-xl text-base leading-7 text-white/75 sm:text-lg">
             Wybierz salon, który jest Ci najbliżej. Po wyborze przejdziesz do usług i informacji dla tej lokalizacji.
           </p>
+          <a href={salonPhoneHref} aria-label={`Zadzwoń pod numer +48 ${salonPhoneDisplay}`} className="mt-6 inline-flex min-h-12 items-center gap-3 border border-white/30 px-5 text-sm transition-colors hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+            <Phone size={17} aria-hidden="true" /> {salonPhoneDisplay}
+          </a>
         </div>
 
         <section aria-labelledby="location-heading" className="mt-12">
           <h2 id="location-heading" className="mb-5 text-xs uppercase tracking-[0.22em] text-white/65">Wybierz lokalizację</h2>
           <div className="grid gap-3 sm:grid-cols-3">
-            {locations.map((location, index) => (
+            {salonLocations.map((location, index) => (
               <Link
                 key={location.slug}
                 href={`/${location.slug}`}
@@ -53,7 +51,7 @@ export default function Home() {
                 <span className="flex items-end justify-between gap-3">
                   <span>
                     <span className="block font-serif text-3xl font-light">{location.name}</span>
-                    <span className="mt-1 block text-xs text-white/60">{location.note}</span>
+                    <span className="mt-1 block text-xs text-white/60">{location.address}</span>
                   </span>
                   <ArrowUpRight size={19} className="mb-1 text-primary transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" />
                 </span>

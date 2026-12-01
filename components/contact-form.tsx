@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
-import { Mail, MapPin, Sparkles } from "lucide-react";
+import { Mail, MapPin, Phone, Sparkles } from "lucide-react";
+import { salonPhoneDisplay, salonPhoneHref } from "@/lib/salon-locations";
 
-export function ContactForm() {
+export function ContactForm({ address }: { address: string }) {
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
@@ -36,7 +37,8 @@ export function ContactForm() {
           </p>
           <div className="mt-9 flex flex-col gap-5 text-sm text-foreground">
             <p className="flex items-center gap-3"><Mail className="text-primary" size={18} aria-hidden="true" /> Formularz kontaktowy</p>
-            <p className="flex items-center gap-3"><MapPin className="text-primary" size={18} aria-hidden="true" /> Lidia Salon Kosmetyczny</p>
+            <p className="flex items-center gap-3"><MapPin className="shrink-0 text-primary" size={18} aria-hidden="true" /> {address}</p>
+            <a href={salonPhoneHref} aria-label={`Zadzwoń pod numer +48 ${salonPhoneDisplay}`} className="flex items-center gap-3 transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"><Phone className="text-primary" size={18} aria-hidden="true" /> {salonPhoneDisplay}</a>
             <p className="flex items-center gap-3"><Sparkles className="text-primary" size={18} aria-hidden="true" /> Indywidualne podejście</p>
           </div>
         </div>
