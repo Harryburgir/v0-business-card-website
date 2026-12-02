@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
-import { BrandLogo } from "@/components/brand-logo";
 import { LocationTabs } from "@/components/location-tabs";
 import { salonPhoneDisplay, salonPhoneHref } from "@/lib/salon-locations";
 
@@ -20,7 +19,14 @@ export default function Home() {
       <div className="relative mx-auto w-full max-w-7xl px-6 py-16 sm:px-10 lg:px-12">
         <header className="mb-16 flex items-center">
           <Link href="/" className="rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label="Lidia Salon Kosmetyczny — strona główna">
-            <BrandLogo />
+            <Image
+              src="/images/lidia-salon-logo.png"
+              alt="Lidia Salon Kosmetyczny"
+              width={2172}
+              height={724}
+              priority
+              className="h-auto w-64 sm:w-80"
+            />
           </Link>
         </header>
 
