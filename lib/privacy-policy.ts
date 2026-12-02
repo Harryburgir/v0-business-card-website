@@ -20,7 +20,7 @@ export const privacySections: TermsSection[] = [
     items: [
       "dane przekazane w Formularzu kontaktowym: imię, numer telefonu, adres e-mail oraz treść wiadomości, w tym preferowany termin wizyty,",
       "dane techniczne, takie jak adres IP, typ przeglądarki i system operacyjny, zapisywane automatycznie w plikach logów serwera,",
-      "informacje zapisane w plikach cookies niezbędnych do działania Serwisu.",
+      "informacje zapisane w plikach cookies niezbędnych do działania Serwisu oraz – po wyrażeniu zgody – anonimowe dane statystyczne dotyczące odwiedzin.",
     ],
   },
   {
@@ -31,6 +31,7 @@ export const privacySections: TermsSection[] = [
       "obsługa zapytań przesłanych przez Formularz i umówienie wizyty – na podstawie art. 6 ust. 1 lit. b RODO (działania podjęte na Twoje żądanie przed zawarciem umowy),",
       "kontakt w sprawie wizyty, w tym odpowiedź na wiadomość i potwierdzenie terminu – na podstawie art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes Administratora),",
       "zapewnienie bezpieczeństwa Serwisu i zapobieganie nadużyciom – na podstawie art. 6 ust. 1 lit. f RODO,",
+      "pomiar anonimowych statystyk odwiedzin – wyłącznie po wyrażeniu zgody w banerze cookies, na podstawie art. 6 ust. 1 lit. a RODO,",
       "wypełnienie obowiązków prawnych, w szczególności podatkowych i rachunkowych, jeżeli dojdzie do zawarcia umowy o usługę – na podstawie art. 6 ust. 1 lit. c RODO.",
     ],
   },
@@ -76,8 +77,9 @@ export const privacySections: TermsSection[] = [
     id: "pliki-cookies",
     title: "§8. Pliki cookies",
     paragraphs: [
-      "Serwis wykorzystuje wyłącznie pliki cookies niezbędne do jego prawidłowego działania. Nie są one wykorzystywane do profilowania ani do celów marketingowych.",
-      "Ustawienia plików cookies możesz zmienić w swojej przeglądarce. Wyłączenie plików niezbędnych może ograniczyć działanie Serwisu.",
+      "Serwis wykorzystuje pliki cookies niezbędne do jego prawidłowego działania, w tym plik zapisujący Twój wybór w banerze cookies. Nie są one wykorzystywane do profilowania ani do celów marketingowych.",
+      "Anonimowe statystyki odwiedzin (narzędzie Vercel Analytics) są uruchamiane wyłącznie po wyrażeniu przez Ciebie zgody w banerze cookies. Wybór „Tylko niezbędne” oznacza, że statystyki nie są włączane. Zgodę możesz zmienić, usuwając plik cookies o nazwie lidia_cookie_consent w swojej przeglądarce – baner pojawi się ponownie.",
+      "Ustawienia plików cookies możesz zmienić również w swojej przeglądarce. Wyłączenie plików niezbędnych może ograniczyć działanie Serwisu.",
     ],
   },
   {
