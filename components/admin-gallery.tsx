@@ -3,12 +3,13 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { ArrowLeft, Check, ImagePlus, LogOut, Pencil, Plus, Search, ShieldCheck, Trash2, Upload, X } from "lucide-react";
 import Link from "next/link";
-import type { SalonServiceCategory } from "@/lib/salon-services";
+import { salonLocations } from "@/lib/salon-locations";
+import type { ServiceCatalog, SalonLocationSlug } from "@/lib/service-catalog";
 import type { ServiceGallery } from "@/lib/service-gallery";
-import { getServiceKey } from "@/lib/service-key";
+import { getServiceKey, isServiceInCatalog } from "@/lib/service-key";
 
 type AdminGalleryProps = {
-  initialCategories: SalonServiceCategory[];
+  initialCatalog: ServiceCatalog;
   initialGallery: ServiceGallery;
   isAuthenticated: boolean;
   isPasswordConfigured: boolean;
@@ -17,14 +18,15 @@ type AdminGalleryProps = {
 const fieldClassName = "h-11 w-full border border-[#39352a] bg-[#0b0b09] px-3 text-sm text-[#f4efe3] outline-none transition focus:border-[#d3b16c] focus:ring-2 focus:ring-[#d3b16c]/20";
 const labelClassName = "text-[10px] uppercase tracking-[0.12em] text-[#b2aa99]";
 
-export function AdminGallery({ initialCategories, initialGallery, isAuthenticated: initialAuthenticated, isPasswordConfigured }: AdminGalleryProps) {
+export function AdminGallery({ initialCatalog, initialGallery, isAuthenticated: initialAuthenticated, isPasswordConfigured }: AdminGalleryProps) {
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
-  const [categories, setCategories] = useState(initialCategories);
+  const [catalog, setCatalog] = useState(initialCatalog);
+  const [selectedLocation, setSelectedLocation] = useState<SalonLocationSlug>(salonLocations[0].slug);
   const [gallery, setGallery] = useState(initialGallery);
   const [password, setPassword] = useState("");
   const [search, setSearch] = useState("");
   const [serviceForm, setServiceForm] = useState({
-    categoryId: initialCategories[0]?.id ?? "",
+    categoryId: initialCatalog[salonLocations[0].slug][0]?.id ?? "",
     name: "",
     price: "",
     duration: "",
@@ -34,6 +36,13 @@ export function AdminGallery({ initialCategories, initialGallery, isAuthenticate
   const [error, setError] = useState("");
   const [editingPriceKey, setEditingPriceKey] = useState<string | null>(null);
   const [priceDraft, setPriceDraft] = useState("");
+
+  const categories = catalog[selectedLocation];
+  const selectedSalonName = salonLocations.find((location) => location.slug === selectedLocation)?.name ?? "";
+
+  function updateLocationCategories(location: SalonLocationSlug, update: (current: ServiceCatalog[SalonLocationSlug]) => ServiceCatalog[SalonLocationSlug]) {
+    setCatalog((current) => ({ ...current, [location]: update(current[location]) }));
+  }
 
   const allServices = useMemo(() => categories.flatMap((category) => category.services.map((service) => ({
     category,
@@ -80,11 +89,11 @@ export function AdminGallery({ initialCategories, initialGallery, isAuthenticate
       const response = await fetch("/api/admin/services", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(serviceForm),
+        body: JSON.stringify({ ...serviceForm, location: selectedLocation }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Nie udało się dodać usługi.");
-      setCategories((current) => current.map((category) => category.id === result.categoryId
+      updateLocationCategories(result.location, (current) => current.map((category) => category.id === result.categoryId
         ? { ...category, services: [...category.services, result.service] }
         : category));
       setServiceForm((current) => ({ ...current, name: "", price: "", duration: "" }));
@@ -105,25 +114,40 @@ export function AdminGallery({ initialCategories, initialGallery, isAuthenticate
       const response = await fetch("/api/admin/services", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ serviceKey }),
+        body: JSON.stringify({ location: selectedLocation, serviceKey }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Nie udało się usunąć usługi.");
-      setCategories((current) => current.map((category) => ({
-        ...category,
-        services: category.services.filter((service) => getServiceKey(category.id, service.name) !== serviceKey),
-      })));
-      setGallery((current) => {
-        const next = { ...current };
-        delete next[serviceKey];
-        return next;
-      });
+      const nextCatalog: ServiceCatalog = {
+        ...catalog,
+        [selectedLocation]: catalog[selectedLocation].map((category) => ({
+          ...category,
+          services: category.services.filter((service) => getServiceKey(category.id, service.name) !== serviceKey),
+        })),
+      };
+      setCatalog(nextCatalog);
+      if (!isServiceInCatalog(nextCatalog, serviceKey)) {
+        setGallery((current) => {
+          const next = { ...current };
+          delete next[serviceKey];
+          return next;
+        });
+      }
       setMessage(`Usunięto usługę: ${serviceName}.`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Nie udało się usunąć usługi.");
     } finally {
       setBusyKey(null);
     }
+  }
+
+  function selectLocation(location: SalonLocationSlug) {
+    setSelectedLocation(location);
+    setServiceForm((current) => ({ ...current, categoryId: catalog[location][0]?.id ?? "" }));
+    setSearch("");
+    cancelPriceEdit();
+    setMessage("");
+    setError("");
   }
 
   function startPriceEdit(serviceKey: string, currentPrice: string) {
@@ -146,11 +170,11 @@ export function AdminGallery({ initialCategories, initialGallery, isAuthenticate
       const response = await fetch("/api/admin/services", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ serviceKey, price: priceDraft }),
+        body: JSON.stringify({ location: selectedLocation, serviceKey, price: priceDraft }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Nie udało się zapisać ceny.");
-      setCategories((current) => current.map((category) => ({
+      updateLocationCategories(selectedLocation, (current) => current.map((category) => ({
         ...category,
         services: category.services.map((service) => getServiceKey(category.id, service.name) === serviceKey
           ? { ...service, price: result.price }
@@ -270,6 +294,22 @@ export function AdminGallery({ initialCategories, initialGallery, isAuthenticate
       </header>
 
       <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-12">
+        <div role="group" aria-label="Wybór salonu" className="mb-8 flex flex-wrap gap-2">
+          {salonLocations.map((location) => {
+            const isSelected = location.slug === selectedLocation;
+            return (
+              <button
+                key={location.slug}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => selectLocation(location.slug)}
+                className={`h-11 border px-5 text-xs uppercase tracking-[0.12em] transition ${isSelected ? "border-[#d3b16c] bg-[#d3b16c] text-[#11100d]" : "border-[#39352a] bg-[#171612] text-[#b2aa99] hover:border-[#d3b16c] hover:text-[#d3b16c]"}`}
+              >
+                {location.name}
+              </button>
+            );
+          })}
+        </div>
         <div className="mb-8 grid gap-4 sm:grid-cols-3">
           <div className="border border-[#39352a] bg-[#171612] p-5"><p className="text-[10px] uppercase tracking-[0.17em] text-[#b2aa99]">Kategorie usług</p><p className="mt-2 font-serif text-3xl">{categories.length}</p></div>
           <div className="border border-[#39352a] bg-[#171612] p-5"><p className="text-[10px] uppercase tracking-[0.17em] text-[#b2aa99]">Usługi w ofercie</p><p className="mt-2 font-serif text-3xl">{allServices.length}</p></div>
@@ -278,7 +318,7 @@ export function AdminGallery({ initialCategories, initialGallery, isAuthenticate
 
         <form onSubmit={addService} aria-labelledby="new-service-title" className="mb-10 border border-[#39352a] bg-[#171612] p-5 sm:p-6">
           <h2 id="new-service-title" className="font-serif text-2xl font-light">Dodaj nową usługę</h2>
-          <p className="mt-1 text-sm text-[#b2aa99]">Nowa usługa pojawi się w wybranej kategorii na stronie salonu. Cena jest wyświetlana dokładnie tak, jak ją wpiszesz.</p>
+          <p className="mt-1 text-sm text-[#b2aa99]">Nowa usługa pojawi się w wybranej kategorii tylko w salonie {selectedSalonName}. Cena jest wyświetlana dokładnie tak, jak ją wpiszesz.</p>
           <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-[1.1fr_1.6fr_0.7fr_0.8fr_auto] xl:items-end">
             <div className="flex flex-col gap-2">
               <label htmlFor="new-service-category" className={labelClassName}>Kategoria</label>
@@ -307,7 +347,7 @@ export function AdminGallery({ initialCategories, initialGallery, isAuthenticate
 
         <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#39352a] pb-6 sm:flex-row sm:items-end">
           <div>
-            <h2 className="font-serif text-2xl font-light">Usługi salonu</h2>
+            <h2 className="font-serif text-2xl font-light">Usługi salonu {selectedSalonName}</h2>
             <p className="mt-1 text-sm text-[#b2aa99]">Dodaj zdjęcia realizacji przy konkretnej usłudze. Obsługiwane formaty: JPG, PNG, WebP, AVIF do 10 MB.</p>
           </div>
           <label className="relative block w-full sm:max-w-xs">

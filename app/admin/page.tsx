@@ -16,12 +16,12 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   const cookieStore = await cookies();
   const isAuthenticated = isValidAdminSession(cookieStore.get(adminCookieName)?.value);
-  const categories = await readServiceCatalog();
+  const catalog = await readServiceCatalog();
   const gallery = await readServiceGallery();
 
   return (
     <AdminGallery
-      initialCategories={categories}
+      initialCatalog={catalog}
       initialGallery={gallery}
       isAuthenticated={isAuthenticated}
       isPasswordConfigured={isAdminPasswordConfigured()}

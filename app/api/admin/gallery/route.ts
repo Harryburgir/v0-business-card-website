@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { hasAdminSession } from "@/lib/admin-auth";
 import { isSameOrigin } from "@/lib/same-origin";
 import { readServiceCatalog } from "@/lib/service-catalog";
-import { isKnownService, readServiceGallery, writeServiceGallery } from "@/lib/service-gallery";
+import { readServiceGallery, writeServiceGallery } from "@/lib/service-gallery";
+import { isServiceInCatalog } from "@/lib/service-key";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
 
   const serviceKey = formData.get("serviceKey");
   const file = formData.get("file");
-  if (typeof serviceKey !== "string" || !isKnownService(await readServiceCatalog(), serviceKey)) {
+  if (typeof serviceKey !== "string" || !isServiceInCatalog(await readServiceCatalog(), serviceKey)) {
     return NextResponse.json({ error: "Nieznana usługa." }, { status: 400 });
   }
   if (!(file instanceof File) || !imageTypes[file.type] || file.size === 0 || file.size > maxImageSize) {
@@ -76,7 +77,7 @@ export async function DELETE(request: NextRequest) {
   }
   const serviceKey = body && typeof body === "object" && "serviceKey" in body && typeof body.serviceKey === "string" ? body.serviceKey : "";
   const pathname = body && typeof body === "object" && "pathname" in body && typeof body.pathname === "string" ? body.pathname : "";
-  if (!isKnownService(await readServiceCatalog(), serviceKey) || !pathname.startsWith("salon-gallery/photos/")) {
+  if (!isServiceInCatalog(await readServiceCatalog(), serviceKey) || !pathname.startsWith("salon-gallery/photos/")) {
     return NextResponse.json({ error: "Nieprawidłowe zdjęcie." }, { status: 400 });
   }
 

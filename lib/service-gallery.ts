@@ -1,6 +1,4 @@
 import { get, put } from "@vercel/blob";
-import type { SalonServiceCategory } from "@/lib/salon-services";
-import { getServiceKey } from "@/lib/service-key";
 
 export type ServiceGalleryImage = {
   pathname: string;
@@ -11,12 +9,6 @@ export type ServiceGalleryImage = {
 export type ServiceGallery = Record<string, ServiceGalleryImage[]>;
 
 const galleryManifestPath = "salon-gallery/manifest.json";
-
-export function isKnownService(categories: SalonServiceCategory[], serviceKey: string) {
-  return categories.some((category) =>
-    category.services.some((service) => getServiceKey(category.id, service.name) === serviceKey),
-  );
-}
 
 export async function readServiceGallery(): Promise<ServiceGallery> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return {};

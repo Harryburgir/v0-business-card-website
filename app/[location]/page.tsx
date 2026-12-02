@@ -34,7 +34,7 @@ export default async function LocationPage({ params }: { params: Promise<{ locat
       <main>
         <Hero location={selected.name} />
         <About />
-        <Services location={selected.label} />
+        <Services locationSlug={selected.slug} location={selected.label} />
         <ContactForm address={selected.address} />
       </main>
       <Footer />

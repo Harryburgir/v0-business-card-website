@@ -1,12 +1,18 @@
 import { ArrowDown, ArrowUpRight, Clock3, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { booksyUrl } from "@/lib/salon-services";
-import { readServiceCatalog } from "@/lib/service-catalog";
+import { readServiceCatalog, type SalonLocationSlug } from "@/lib/service-catalog";
 import { readServiceGallery } from "@/lib/service-gallery";
 import { getServiceKey } from "@/lib/service-key";
 
-export async function Services({ location = "Bydgoszcz" }: { location?: string }) {
-  const categories = await readServiceCatalog();
+export async function Services({
+  locationSlug = "bydgoszcz",
+  location = "Bydgoszcz",
+}: {
+  locationSlug?: SalonLocationSlug;
+  location?: string;
+}) {
+  const categories = (await readServiceCatalog())[locationSlug];
   const gallery = await readServiceGallery();
   const serviceCount = categories.reduce(
     (total, category) => total + category.services.length,
