@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { ArrowLeft, Check, ImagePlus, LogOut, Plus, Search, ShieldCheck, Trash2, Upload, X } from "lucide-react";
+import { ArrowLeft, Check, ImagePlus, LogOut, Pencil, Plus, Search, ShieldCheck, Trash2, Upload, X } from "lucide-react";
 import Link from "next/link";
 import type { SalonServiceCategory } from "@/lib/salon-services";
 import type { ServiceGallery } from "@/lib/service-gallery";
@@ -32,6 +32,8 @@ export function AdminGallery({ initialCategories, initialGallery, isAuthenticate
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [editingPriceKey, setEditingPriceKey] = useState<string | null>(null);
+  const [priceDraft, setPriceDraft] = useState("");
 
   const allServices = useMemo(() => categories.flatMap((category) => category.services.map((service) => ({
     category,
@@ -119,6 +121,45 @@ export function AdminGallery({ initialCategories, initialGallery, isAuthenticate
       setMessage(`Usunięto usługę: ${serviceName}.`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Nie udało się usunąć usługi.");
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  function startPriceEdit(serviceKey: string, currentPrice: string) {
+    setEditingPriceKey(serviceKey);
+    setPriceDraft(currentPrice);
+    setError("");
+    setMessage("");
+  }
+
+  function cancelPriceEdit() {
+    setEditingPriceKey(null);
+    setPriceDraft("");
+  }
+
+  async function updateServicePrice(serviceKey: string, serviceName: string) {
+    setBusyKey(serviceKey);
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/services", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serviceKey, price: priceDraft }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Nie udało się zapisać ceny.");
+      setCategories((current) => current.map((category) => ({
+        ...category,
+        services: category.services.map((service) => getServiceKey(category.id, service.name) === serviceKey
+          ? { ...service, price: result.price }
+          : service),
+      })));
+      cancelPriceEdit();
+      setMessage(`Zmieniono cenę usługi: ${serviceName}.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Nie udało się zapisać ceny.");
     } finally {
       setBusyKey(null);
     }
@@ -295,7 +336,28 @@ export function AdminGallery({ initialCategories, initialGallery, isAuthenticate
                   return (
                     <article key={serviceKey} className="border border-[#39352a] bg-[#171612] p-4 sm:p-5">
                       <div className="flex items-start justify-between gap-3">
-                        <div><h4 className="text-sm font-medium leading-6">{service.name}</h4><p className="mt-1 text-xs text-[#b2aa99]">{service.price}{service.duration ? ` · ${service.duration}` : ""}</p></div>
+                        <div>
+                          <h4 className="text-sm font-medium leading-6">{service.name}</h4>
+                          {editingPriceKey === serviceKey ? (
+                            <form
+                              onSubmit={(event) => {
+                                event.preventDefault();
+                                void updateServicePrice(serviceKey, service.name);
+                              }}
+                              className="mt-2 flex items-center gap-2"
+                            >
+                              <label htmlFor={`price-${encodeURIComponent(serviceKey)}`} className="sr-only">{`Nowa cena usługi: ${service.name}`}</label>
+                              <input id={`price-${encodeURIComponent(serviceKey)}`} type="text" required maxLength={30} value={priceDraft} onChange={(event) => setPriceDraft(event.target.value)} disabled={busy} autoFocus placeholder="np. 150 zł" className="h-9 w-36 border border-[#39352a] bg-[#0b0b09] px-2 text-xs text-[#f4efe3] outline-none focus:border-[#d3b16c] focus:ring-2 focus:ring-[#d3b16c]/20" />
+                              <button type="submit" disabled={busy} aria-label="Zapisz cenę" className="flex size-9 items-center justify-center bg-[#d3b16c] text-[#11100d] transition hover:bg-[#e5cb91] disabled:opacity-50"><Check size={15} aria-hidden="true" /></button>
+                              <button type="button" onClick={cancelPriceEdit} disabled={busy} aria-label="Anuluj zmianę ceny" className="flex size-9 items-center justify-center border border-[#39352a] text-[#b2aa99] transition hover:border-[#d3b16c] hover:text-[#d3b16c] disabled:opacity-50"><X size={15} aria-hidden="true" /></button>
+                            </form>
+                          ) : (
+                            <div className="mt-1 flex items-center gap-2">
+                              <p className="text-xs text-[#b2aa99]">{service.price}{service.duration ? ` · ${service.duration}` : ""}</p>
+                              <button type="button" onClick={() => startPriceEdit(serviceKey, service.price)} disabled={busy} aria-label={`Edytuj cenę usługi: ${service.name}`} className="flex size-6 items-center justify-center text-[#b2aa99] transition hover:text-[#d3b16c] disabled:opacity-50"><Pencil size={13} aria-hidden="true" /></button>
+                            </div>
+                          )}
+                        </div>
                         <div className="flex shrink-0 items-center gap-2">
                           <span className="rounded-full bg-[#201d16] px-2.5 py-1 text-[10px] text-[#b2aa99]">{images.length} {images.length === 1 ? "zdjęcie" : "zdjęć"}</span>
                           <button type="button" onClick={() => deleteService(serviceKey, service.name)} disabled={busy} aria-label={`Usuń usługę: ${service.name}`} className="flex size-8 items-center justify-center border border-[#39352a] text-[#b2aa99] transition hover:border-destructive hover:text-destructive disabled:opacity-50"><Trash2 size={15} aria-hidden="true" /></button>

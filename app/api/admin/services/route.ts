@@ -74,6 +74,35 @@ export async function POST(request: NextRequest) {
   }
 }
 
+export async function PATCH(request: NextRequest) {
+  if (!isSameOrigin(request)) return errorResponse("Niedozwolone źródło żądania.", 403);
+  if (!(await hasAdminSession())) return errorResponse("Brak autoryzacji.", 401);
+
+  const fields = await readFields(request);
+  const serviceKey = readText(fields?.serviceKey);
+  const price = readText(fields?.price);
+  if (!serviceKey) return errorResponse("Nieprawidłowe żądanie.", 400);
+  if (!price || price.length > maxPriceLength || !/\d/.test(price)) {
+    return errorResponse("Podaj cenę z liczbą, np. 150 zł.", 400);
+  }
+
+  const categories = await readServiceCatalog();
+  const service = categories
+    .flatMap((category) => category.services.map((item) => ({ item, key: getServiceKey(category.id, item.name) })))
+    .find((entry) => entry.key === serviceKey)?.item;
+  if (!service) return errorResponse("Nie znaleziono usługi.", 404);
+
+  service.price = price;
+
+  try {
+    await writeServiceCatalog(categories);
+    return NextResponse.json({ serviceKey, price });
+  } catch (error) {
+    console.error("Unable to update service price", error);
+    return errorResponse("Nie udało się zapisać ceny. Spróbuj ponownie.", 500);
+  }
+}
+
 export async function DELETE(request: NextRequest) {
   if (!isSameOrigin(request)) return errorResponse("Niedozwolone źródło żądania.", 403);
   if (!(await hasAdminSession())) return errorResponse("Brak autoryzacji.", 401);
