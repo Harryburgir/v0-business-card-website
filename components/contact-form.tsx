@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
-import { Mail, MapPin, Sparkles } from "lucide-react";
+import { Mail, MapPin, Phone, Sparkles } from "lucide-react";
+import { salonPhoneDisplay, salonPhoneHref } from "@/lib/salon-locations";
 
-export function ContactForm() {
+export function ContactForm({ address }: { address: string }) {
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
@@ -26,7 +27,7 @@ export function ContactForm() {
   };
 
   return (
-    <section id="kontakt" className="scroll-mt-24 bg-[#e9e6df] px-6 py-24 sm:px-10 lg:py-32">
+    <section id="kontakt" className="scroll-mt-24 bg-secondary px-6 py-24 sm:px-10 lg:py-32">
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
         <div className="pt-2">
           <p className="mb-4 text-xs uppercase tracking-[0.28em] text-primary">Kontakt i rezerwacje</p>
@@ -36,7 +37,8 @@ export function ContactForm() {
           </p>
           <div className="mt-9 flex flex-col gap-5 text-sm text-foreground">
             <p className="flex items-center gap-3"><Mail className="text-primary" size={18} aria-hidden="true" /> Formularz kontaktowy</p>
-            <p className="flex items-center gap-3"><MapPin className="text-primary" size={18} aria-hidden="true" /> Lidia Salon Kosmetyczny</p>
+            <p className="flex items-center gap-3"><MapPin className="shrink-0 text-primary" size={18} aria-hidden="true" /> {address}</p>
+            <a href={salonPhoneHref} aria-label={`Zadzwoń pod numer +48 ${salonPhoneDisplay}`} className="flex items-center gap-3 transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"><Phone className="text-primary" size={18} aria-hidden="true" /> {salonPhoneDisplay}</a>
             <p className="flex items-center gap-3"><Sparkles className="text-primary" size={18} aria-hidden="true" /> Indywidualne podejście</p>
           </div>
         </div>
@@ -70,7 +72,7 @@ export function ContactForm() {
                 <textarea id="message" name="message" required rows={4} value={formData.message} onChange={(event) => setFormData({ ...formData, message: event.target.value })} placeholder="Napisz, w czym możemy pomóc" className="w-full resize-y border-b border-border bg-transparent py-3 text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary" />
               </div>
               {status === "error" && <p role="alert" className="text-sm text-destructive">Nie udało się wysłać wiadomości. Spróbuj ponownie.</p>}
-              <button type="submit" disabled={status === "loading"} className="inline-flex min-h-14 items-center justify-center gap-2 bg-foreground px-6 text-xs uppercase tracking-[0.18em] text-background transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-70">
+              <button type="submit" disabled={status === "loading"} className="inline-flex min-h-14 items-center justify-center gap-2 bg-primary px-6 text-xs uppercase tracking-[0.18em] text-primary-foreground transition-colors hover:bg-[#e5cb91] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-70">
                 {status === "loading" ? <><Spinner /> Wysyłanie…</> : "Wyślij zapytanie"}
               </button>
             </form>
