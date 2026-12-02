@@ -1,6 +1,8 @@
 import { del, put } from "@vercel/blob";
 import { NextRequest, NextResponse } from "next/server";
 import { hasAdminSession } from "@/lib/admin-auth";
+import { isSameOrigin } from "@/lib/same-origin";
+import { readServiceCatalog } from "@/lib/service-catalog";
 import { isKnownService, readServiceGallery, writeServiceGallery } from "@/lib/service-gallery";
 
 export const runtime = "nodejs";
@@ -12,22 +14,6 @@ const imageTypes: Record<string, string> = {
   "image/webp": "webp",
   "image/avif": "avif",
 };
-
-function isSameOrigin(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-
-  try {
-    const originHost = new URL(origin).host.toLowerCase();
-    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim().toLowerCase();
-    const requestHost = forwardedHost || request.headers.get("host")?.toLowerCase();
-    if (requestHost && originHost === requestHost) return true;
-
-    return request.headers.get("sec-fetch-site") === "same-origin";
-  } catch {
-    return false;
-  }
-}
 
 export async function GET() {
   return NextResponse.json(await readServiceGallery(), {
@@ -48,7 +34,7 @@ export async function POST(request: NextRequest) {
 
   const serviceKey = formData.get("serviceKey");
   const file = formData.get("file");
-  if (typeof serviceKey !== "string" || !isKnownService(serviceKey)) {
+  if (typeof serviceKey !== "string" || !isKnownService(await readServiceCatalog(), serviceKey)) {
     return NextResponse.json({ error: "Nieznana usługa." }, { status: 400 });
   }
   if (!(file instanceof File) || !imageTypes[file.type] || file.size === 0 || file.size > maxImageSize) {
@@ -90,7 +76,7 @@ export async function DELETE(request: NextRequest) {
   }
   const serviceKey = body && typeof body === "object" && "serviceKey" in body && typeof body.serviceKey === "string" ? body.serviceKey : "";
   const pathname = body && typeof body === "object" && "pathname" in body && typeof body.pathname === "string" ? body.pathname : "";
-  if (!isKnownService(serviceKey) || !pathname.startsWith("salon-gallery/photos/")) {
+  if (!isKnownService(await readServiceCatalog(), serviceKey) || !pathname.startsWith("salon-gallery/photos/")) {
     return NextResponse.json({ error: "Nieprawidłowe zdjęcie." }, { status: 400 });
   }
 

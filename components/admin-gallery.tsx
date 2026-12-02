@@ -1,24 +1,34 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { ArrowLeft, Check, ImagePlus, LogOut, Search, ShieldCheck, Upload, X } from "lucide-react";
+import { ArrowLeft, Check, ImagePlus, LogOut, Plus, Search, ShieldCheck, Trash2, Upload, X } from "lucide-react";
 import Link from "next/link";
 import type { SalonServiceCategory } from "@/lib/salon-services";
 import type { ServiceGallery } from "@/lib/service-gallery";
 import { getServiceKey } from "@/lib/service-key";
 
 type AdminGalleryProps = {
-  categories: SalonServiceCategory[];
+  initialCategories: SalonServiceCategory[];
   initialGallery: ServiceGallery;
   isAuthenticated: boolean;
   isPasswordConfigured: boolean;
 };
 
-export function AdminGallery({ categories, initialGallery, isAuthenticated: initialAuthenticated, isPasswordConfigured }: AdminGalleryProps) {
+const fieldClassName = "h-11 w-full border border-[#39352a] bg-[#0b0b09] px-3 text-sm text-[#f4efe3] outline-none transition focus:border-[#d3b16c] focus:ring-2 focus:ring-[#d3b16c]/20";
+const labelClassName = "text-[10px] uppercase tracking-[0.12em] text-[#b2aa99]";
+
+export function AdminGallery({ initialCategories, initialGallery, isAuthenticated: initialAuthenticated, isPasswordConfigured }: AdminGalleryProps) {
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
+  const [categories, setCategories] = useState(initialCategories);
   const [gallery, setGallery] = useState(initialGallery);
   const [password, setPassword] = useState("");
   const [search, setSearch] = useState("");
+  const [serviceForm, setServiceForm] = useState({
+    categoryId: initialCategories[0]?.id ?? "",
+    name: "",
+    price: "",
+    duration: "",
+  });
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -54,6 +64,61 @@ export function AdminGallery({ categories, initialGallery, isAuthenticated: init
       setMessage("Zalogowano do panelu.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Nie udało się zalogować.");
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  async function addService(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusyKey("new-service");
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/services", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(serviceForm),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Nie udało się dodać usługi.");
+      setCategories((current) => current.map((category) => category.id === result.categoryId
+        ? { ...category, services: [...category.services, result.service] }
+        : category));
+      setServiceForm((current) => ({ ...current, name: "", price: "", duration: "" }));
+      setMessage(`Dodano usługę: ${result.service.name}.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Nie udało się dodać usługi.");
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  async function deleteService(serviceKey: string, serviceName: string) {
+    if (!window.confirm(`Usunąć usługę „${serviceName}”? Zdjęcia realizacji tej usługi również zostaną usunięte.`)) return;
+    setBusyKey(serviceKey);
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/services", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serviceKey }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Nie udało się usunąć usługi.");
+      setCategories((current) => current.map((category) => ({
+        ...category,
+        services: category.services.filter((service) => getServiceKey(category.id, service.name) !== serviceKey),
+      })));
+      setGallery((current) => {
+        const next = { ...current };
+        delete next[serviceKey];
+        return next;
+      });
+      setMessage(`Usunięto usługę: ${serviceName}.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Nie udało się usunąć usługi.");
     } finally {
       setBusyKey(null);
     }
@@ -134,7 +199,7 @@ export function AdminGallery({ categories, initialGallery, isAuthenticated: init
           <div className="mb-8 flex size-12 items-center justify-center rounded-full bg-[#201d16] text-[#d3b16c]"><ShieldCheck aria-hidden="true" /></div>
           <p className="mb-3 text-[10px] uppercase tracking-[0.24em] text-[#d3b16c]">Lidia · strefa prywatna</p>
           <h1 id="login-title" className="font-serif text-3xl font-light sm:text-4xl">Panel administratora</h1>
-          <p className="mt-3 text-sm leading-6 text-[#b2aa99]">Zaloguj się, aby zarządzać zdjęciami realizacji usług.</p>
+          <p className="mt-3 text-sm leading-6 text-[#b2aa99]">Zaloguj się, aby zarządzać usługami i zdjęciami realizacji.</p>
           <form className="mt-8 flex flex-col gap-4" onSubmit={signIn}>
             <label htmlFor="admin-password" className="text-xs font-medium uppercase tracking-[0.12em]">Hasło administratora</label>
             <input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 border border-[#39352a] bg-[#171612] px-4 text-sm outline-none transition focus:border-[#d3b16c] focus:ring-2 focus:ring-[#d3b16c]/20" />
@@ -148,6 +213,8 @@ export function AdminGallery({ categories, initialGallery, isAuthenticated: init
       </main>
     );
   }
+
+  const isAddingService = busyKey === "new-service";
 
   return (
     <main className="min-h-screen bg-[#0b0b09] text-[#f4efe3]">
@@ -167,6 +234,35 @@ export function AdminGallery({ categories, initialGallery, isAuthenticated: init
           <div className="border border-[#39352a] bg-[#171612] p-5"><p className="text-[10px] uppercase tracking-[0.17em] text-[#b2aa99]">Usługi w ofercie</p><p className="mt-2 font-serif text-3xl">{allServices.length}</p></div>
           <div className="border border-[#39352a] bg-[#171612] p-5"><p className="text-[10px] uppercase tracking-[0.17em] text-[#b2aa99]">Zdjęcia realizacji</p><p className="mt-2 font-serif text-3xl">{imageCount}</p></div>
         </div>
+
+        <form onSubmit={addService} aria-labelledby="new-service-title" className="mb-10 border border-[#39352a] bg-[#171612] p-5 sm:p-6">
+          <h2 id="new-service-title" className="font-serif text-2xl font-light">Dodaj nową usługę</h2>
+          <p className="mt-1 text-sm text-[#b2aa99]">Nowa usługa pojawi się w wybranej kategorii na stronie salonu. Cena jest wyświetlana dokładnie tak, jak ją wpiszesz.</p>
+          <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-[1.1fr_1.6fr_0.7fr_0.8fr_auto] xl:items-end">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="new-service-category" className={labelClassName}>Kategoria</label>
+              <select id="new-service-category" required value={serviceForm.categoryId} onChange={(event) => setServiceForm((current) => ({ ...current, categoryId: event.target.value }))} className={fieldClassName}>
+                {categories.map((category) => <option key={category.id} value={category.id}>{category.title}</option>)}
+              </select>
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="new-service-name" className={labelClassName}>Nazwa usługi</label>
+              <input id="new-service-name" type="text" required maxLength={120} value={serviceForm.name} onChange={(event) => setServiceForm((current) => ({ ...current, name: event.target.value }))} placeholder="np. Manicure hybrydowy" className={fieldClassName} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="new-service-price" className={labelClassName}>Cena</label>
+              <input id="new-service-price" type="text" required maxLength={30} value={serviceForm.price} onChange={(event) => setServiceForm((current) => ({ ...current, price: event.target.value }))} placeholder="np. 150 zł" className={fieldClassName} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="new-service-duration" className={labelClassName}>Czas (opcjonalnie)</label>
+              <input id="new-service-duration" type="text" maxLength={60} value={serviceForm.duration} onChange={(event) => setServiceForm((current) => ({ ...current, duration: event.target.value }))} placeholder="np. 1 godz. 30 min" className={fieldClassName} />
+            </div>
+            <button type="submit" disabled={isAddingService || categories.length === 0} className="inline-flex h-11 items-center justify-center gap-2 bg-[#d3b16c] px-5 text-xs uppercase tracking-[0.15em] text-[#11100d] transition hover:bg-[#e5cb91] disabled:cursor-wait disabled:opacity-60">
+              <Plus size={15} aria-hidden="true" />
+              {isAddingService ? "Dodawanie…" : "Dodaj usługę"}
+            </button>
+          </div>
+        </form>
 
         <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#39352a] pb-6 sm:flex-row sm:items-end">
           <div>
@@ -200,7 +296,10 @@ export function AdminGallery({ categories, initialGallery, isAuthenticated: init
                     <article key={serviceKey} className="border border-[#39352a] bg-[#171612] p-4 sm:p-5">
                       <div className="flex items-start justify-between gap-3">
                         <div><h4 className="text-sm font-medium leading-6">{service.name}</h4><p className="mt-1 text-xs text-[#b2aa99]">{service.price}{service.duration ? ` · ${service.duration}` : ""}</p></div>
-                        <span className="shrink-0 rounded-full bg-[#201d16] px-2.5 py-1 text-[10px] text-[#b2aa99]">{images.length} {images.length === 1 ? "zdjęcie" : "zdjęć"}</span>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <span className="rounded-full bg-[#201d16] px-2.5 py-1 text-[10px] text-[#b2aa99]">{images.length} {images.length === 1 ? "zdjęcie" : "zdjęć"}</span>
+                          <button type="button" onClick={() => deleteService(serviceKey, service.name)} disabled={busy} aria-label={`Usuń usługę: ${service.name}`} className="flex size-8 items-center justify-center border border-[#39352a] text-[#b2aa99] transition hover:border-destructive hover:text-destructive disabled:opacity-50"><Trash2 size={15} aria-hidden="true" /></button>
+                        </div>
                       </div>
                       {images.length > 0 && <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
                         {images.map((image) => <div key={image.pathname} className="group relative aspect-square overflow-hidden bg-[#201d16]">
@@ -211,7 +310,7 @@ export function AdminGallery({ categories, initialGallery, isAuthenticated: init
                       <div className="mt-4">
                         <input id={`upload-${encodeURIComponent(serviceKey)}`} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="sr-only" disabled={busy} onChange={(event) => { void uploadImages(serviceKey, event.currentTarget.files); event.currentTarget.value = ""; }} />
                         <label htmlFor={`upload-${encodeURIComponent(serviceKey)}`} className={`inline-flex min-h-10 cursor-pointer items-center gap-2 border border-[#39352a] px-3 py-2 text-[10px] uppercase tracking-[0.12em] transition hover:border-[#d3b16c] hover:text-[#d3b16c] ${busy ? "pointer-events-none opacity-50" : ""}`}>
-                          {busy ? <Upload size={15} aria-hidden="true" /> : images.length ? <ImagePlus size={15} aria-hidden="true" /> : <ImagePlus size={15} aria-hidden="true" />}
+                          {busy ? <Upload size={15} aria-hidden="true" /> : <ImagePlus size={15} aria-hidden="true" />}
                           {busy ? "Zapisywanie…" : images.length ? "Dodaj kolejne" : "Dodaj zdjęcia realizacji"}
                         </label>
                       </div>
@@ -225,7 +324,7 @@ export function AdminGallery({ categories, initialGallery, isAuthenticated: init
         </div>
 
         <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#39352a] pt-5">
-          <p className="text-xs text-[#b2aa99]">Zdjęcia z galerii są widoczne przy usługach na stronie salonu.</p>
+          <p className="text-xs text-[#b2aa99]">Zmiany w usługach i galerii są widoczne na stronie salonu.</p>
           <Link href="/" className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.15em] text-[#b2aa99] transition-colors hover:text-[#d3b16c]"><ArrowLeft size={15} aria-hidden="true" /> Zobacz stronę</Link>
         </footer>
       </div>

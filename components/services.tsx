@@ -1,12 +1,14 @@
 import { ArrowDown, ArrowUpRight, Clock3, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { booksyUrl, salonServiceCategories } from "@/lib/salon-services";
+import { booksyUrl } from "@/lib/salon-services";
+import { readServiceCatalog } from "@/lib/service-catalog";
 import { readServiceGallery } from "@/lib/service-gallery";
 import { getServiceKey } from "@/lib/service-key";
 
 export async function Services({ location = "Bydgoszcz" }: { location?: string }) {
+  const categories = await readServiceCatalog();
   const gallery = await readServiceGallery();
-  const serviceCount = salonServiceCategories.reduce(
+  const serviceCount = categories.reduce(
     (total, category) => total + category.services.length,
     0,
   );
@@ -40,7 +42,7 @@ export async function Services({ location = "Bydgoszcz" }: { location?: string }
         </div>
 
         <div className="mb-8 flex flex-wrap gap-2" aria-label="Kategorie usług">
-          {salonServiceCategories.map((category) => (
+          {categories.map((category) => (
             <a
               key={category.id}
               href={`#${category.id}`}
@@ -52,7 +54,7 @@ export async function Services({ location = "Bydgoszcz" }: { location?: string }
         </div>
 
         <div className="border-t border-border">
-          {salonServiceCategories.map((category, index) => (
+          {categories.map((category, index) => (
             <details
               key={category.id}
               id={category.id}
