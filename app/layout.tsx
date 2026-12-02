@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Cormorant_Garamond, Inter } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
+import { CookieConsent } from '@/components/cookie-consent'
 import './globals.css'
 
 const cormorant = Cormorant_Garamond({
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="pl" className="scroll-smooth bg-background">
       <body className={`${cormorant.variable} ${inter.variable} font-sans antialiased`}>
         {children}
-        <Analytics />
+        <CookieConsent />
       </body>
     </html>
   )
