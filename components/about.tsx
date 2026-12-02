@@ -12,7 +12,7 @@ export function About() {
     <section id="o-salonie" className="scroll-mt-24 px-6 py-24 sm:px-10 lg:py-32">
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-20">
         <div className="relative min-h-[380px] overflow-hidden sm:min-h-[520px]">
-          <Image src="/images/lidia-salon-hero.png" alt="Jasny, spokojny gabinet kosmetyczny" fill sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover" />
+          <Image src="/images/salon-collage.jpeg" alt="Kolaż zdjęć salonu Lidia: zabieg na rzęsy oraz zdobienie paznokci w czarno-złotej stylistyce" fill sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover" />
           <div className="absolute inset-0 border-[12px] border-background/20" />
         </div>
         <div>
