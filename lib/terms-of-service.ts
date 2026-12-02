@@ -5,7 +5,7 @@ export const termsOwner = {
   email: "[ADRES E-MAIL]",
   phone: "505 519 019",
   websiteUrl: "[ADRES STRONY]",
-  privacyPolicyUrl: "[LINK DO POLITYKI PRYWATNOŚCI]",
+  privacyPolicyUrl: "/polityka-prywatnosci",
   effectiveDate: "[DATA WEJŚCIA W ŻYCIE]",
   cancellationDeadline: "[LICZBA GODZIN]",
   complaintResponseDays: "14",
