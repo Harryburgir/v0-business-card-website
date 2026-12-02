@@ -12,6 +12,7 @@ export function Footer() {
           <Link href="#o-salonie" className="transition-colors hover:text-white">O salonie</Link>
           <Link href="#uslugi" className="transition-colors hover:text-white">Usługi</Link>
           <Link href="#kontakt" className="transition-colors hover:text-white">Kontakt</Link>
+          <Link href="/regulamin" className="transition-colors hover:text-white">Regulamin</Link>
         </nav>
         <p className="text-xs text-white/55">© {new Date().getFullYear()} Lidia Salon Kosmetyczny</p>
       </div>
