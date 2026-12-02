@@ -19,7 +19,7 @@ export default function Home() {
       <div className="absolute inset-0 bg-gradient-to-br from-[#090806]/95 via-[#100e0a]/80 to-[#1a160d]/65" />
       <div className="relative mx-auto w-full max-w-7xl px-6 py-16 sm:px-10 lg:px-12">
         <header className="mb-16 flex items-center">
-          <Link href="/" className="rounded-sm bg-black p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label="Lidia Salon Kosmetyczny — strona główna">
+          <Link href="/" className="rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label="Lidia Salon Kosmetyczny — strona główna">
             <BrandLogo />
           </Link>
         </header>

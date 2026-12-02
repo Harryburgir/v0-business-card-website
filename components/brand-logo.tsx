@@ -8,7 +8,7 @@ export function BrandLogo() {
       width={2180}
       height={720}
       sizes="190px"
-      className="h-auto w-[190px] shrink-0"
+      className="h-auto w-[190px] shrink-0 mix-blend-screen"
     />
   );
 }
