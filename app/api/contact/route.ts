@@ -5,7 +5,6 @@ import {
   validateContactData,
   getFromEmail,
   getOwnerEmail,
-  validateResendConfig,
 } from "@/lib/email-utils";
 
 interface ContactFormData {
@@ -17,7 +16,16 @@ interface ContactFormData {
 
 export async function POST(request: Request) {
   try {
-    const resend = new Resend("re_XzDhuLj7_HNbWe7TVwnLDnqUwNubAFNkP");
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json({ error: "Usługa wysyłki wiadomości jest niedostępna" }, { status: 503 });
+    }
+    const recipientEmail = getOwnerEmail();
+    if (!recipientEmail) {
+      return NextResponse.json({ error: "Brak skonfigurowanego adresu salonu" }, { status: 503 });
+    }
+
+    const resend = new Resend(apiKey);
     const data: ContactFormData = await request.json();
 
     // Validate contact data
@@ -37,15 +45,14 @@ export async function POST(request: Request) {
     const safeSubject = sanitizeHtml(subject);
     const safeMessage = sanitizeHtml(message);
 
-    // Send email via Resend to shop owner
-    const recipientEmail = getOwnerEmail();
+    // Send the inquiry to the salon's configured contact address.
     const fromEmail = getFromEmail();
     
     const { data: emailData, error } = await resend.emails.send({
       from: fromEmail,
       to: [recipientEmail],
       replyTo: email,
-      subject: `[La de Bébé mini] ${safeSubject}`,
+      subject: `[Lidia Salon Kosmetyczny] ${safeSubject}`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -62,7 +69,7 @@ export async function POST(request: Request) {
                     <tr>
                       <td style="text-align: center; padding-bottom: 32px; border-bottom: 1px solid #e8e4de;">
                         <h1 style="margin: 0; font-size: 28px; font-weight: 300; color: #2c2825; letter-spacing: 0.05em;">
-                          La de Bébé mini
+                          Lidia Salon Kosmetyczny
                         </h1>
                         <p style="margin: 8px 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em; color: #8b8178;">
                           Nowe zapytanie z formularza

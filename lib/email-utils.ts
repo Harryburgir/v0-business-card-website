@@ -38,8 +38,9 @@ export function getFromEmail(): string {
   return "onboarding@resend.dev";
 }
 
-export function getOwnerEmail(): string {
-  return "ladebebemini@gmail.com";
+export function getOwnerEmail(): string | null {
+  const email = process.env.OWNER_EMAIL?.trim();
+  return email && validateEmail(email) ? email : null;
 }
 
 export function validateResendConfig(): string | null {

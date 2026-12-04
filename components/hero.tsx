@@ -1,82 +1,42 @@
-"use client";
-
-import { ArrowDown } from "lucide-react";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowDown, ArrowRight } from "lucide-react";
 
-export function Hero() {
+export function Hero({ location = "" }: { location?: string }) {
   return (
-    <section className="relative min-h-[100svh]">
-      {/* Hero Background Image */}
-      <div className="absolute inset-0">
-        <Image
-          src="/images/hero-baby.jpg"
-          alt="Śpiące niemowlę w pajacyku La de Bébé mini"
-          fill
-          className="object-cover object-center sm:object-top animate-fade-in"
-          sizes="100vw"
-          priority
-        />
-        {/* Przyciemniona nakładka — spójna z sekcją O nas */}
-        <div className="absolute inset-0 bg-rose-950/40" />
-        <div className="absolute inset-0 bg-gradient-to-b from-rose-950/30 via-transparent to-rose-950/40" />
-      </div>
-
-      {/* Content */}
-      <div className="relative flex min-h-[100svh] flex-col items-center justify-center px-6">
-        <div className="mx-auto max-w-4xl text-center">
-          {/* Centered Logo - main focal point */}
-          <div className="mx-auto flex justify-center animate-fade-in-down" style={{ animationDelay: "200ms", animationFillMode: "both" }}>
-            <div className="relative w-[280px] sm:w-[380px] md:w-[480px] lg:w-[580px] animate-soft-float">
-              {/* Soft pink-tinted glow for harmony with background */}
-              <div className="absolute inset-0 blur-lg bg-pink-200/10 rounded-full scale-100" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/ladebebe-logo.png"
-                alt="La de Bébé mini"
-                className="relative w-full h-auto object-contain opacity-90 brightness-95 drop-shadow-[0_0_8px_rgba(236,72,153,0.15)]"
-              />
-            </div>
-          </div>
-          <h1 className="sr-only">La de Bébé mini – Delikatność od pierwszych dni</h1>
-          
-          {/* Tagline below logo */}
-          <p 
-            className="mx-auto mt-8 max-w-lg text-base leading-relaxed text-rose-100 md:text-lg font-light tracking-wide drop-shadow-lg animate-fade-in-up"
-            style={{ animationDelay: "400ms", animationFillMode: "both" }}
-          >
-            {`Stworzone z mi\u0142o\u015Bci do najm\u0142odszych`}
+    <section className="relative flex min-h-[min(850px,100svh)] items-center overflow-hidden bg-background pt-24">
+      <Image
+        src="/images/lidia-welcome-portrait.png"
+        alt="Czarno-biały portret kobiety i mężczyzny w eleganckim stylu"
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center opacity-35"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#090806]/90 via-[#100e0a]/60 to-[#14110b]/20" />
+      <div className="relative mx-auto w-full max-w-7xl px-6 py-28 sm:px-10 lg:px-12">
+        <div className="max-w-2xl text-white">
+          <p className="mb-6 text-xs uppercase tracking-[0.32em] text-white/80">Lidia · Salon Kosmetyczny{location ? ` · ${location}` : ""}</p>
+          <h1 className="font-serif text-5xl font-light leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
+            Chwila dla Ciebie.<br />
+            <span className="italic text-primary">Piękno w Twoim rytmie.</span>
+          </h1>
+          <p className="mt-7 max-w-lg text-base leading-7 text-white/85 sm:text-lg">
+            Zatrzymaj się na moment i zadbaj o siebie. Odkryj zabiegi pielęgnacyjne dopasowane do Twoich potrzeb.
           </p>
-
-          {/* CTA Buttons */}
-          <div 
-            className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center animate-fade-in-up"
-            style={{ animationDelay: "600ms", animationFillMode: "both" }}
-          >
-            <Link
-              href="#kolekcje"
-              className="inline-flex items-center gap-2 bg-white/90 px-8 py-4 text-sm uppercase tracking-widest text-pink-900 transition-all duration-300 hover:bg-white hover:scale-[1.02] active:scale-[0.98] shadow-md btn-press"
-            >
-              Odkryj kolekcje
+          <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+            <Link href="#uslugi" className="inline-flex min-h-14 items-center justify-center gap-3 bg-primary px-7 text-xs uppercase tracking-[0.18em] text-primary-foreground transition-colors hover:bg-[#e5cb91]">
+              Poznaj ofertę <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link
-              href="#kontakt"
-              className="inline-flex items-center gap-2 border-2 border-rose-300/80 px-8 py-4 text-sm uppercase tracking-widest text-rose-800 transition-all duration-300 hover:bg-white/30 hover:border-rose-400 hover:scale-[1.02] active:scale-[0.98] btn-press"
-            >
-              Skontaktuj się
+            <Link href="#kontakt" className="inline-flex min-h-14 items-center justify-center border border-white/60 px-7 text-xs uppercase tracking-[0.18em] text-white transition-colors hover:bg-white/10">
+              Zapytaj o wizytę
             </Link>
           </div>
         </div>
-
-        <Link
-          href="#o-nas"
-          className="absolute bottom-12 left-1/2 -translate-x-1/2 animate-bounce text-rose-400/80 transition-colors duration-300 hover:text-rose-500"
-          aria-label="Przewiń w dół"
-          style={{ animationDelay: "1000ms", animationFillMode: "both" }}
-        >
-          <ArrowDown className="h-6 w-6" />
-        </Link>
       </div>
+      <a href="#o-salonie" aria-label="Przewiń do informacji o salonie" className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/80 transition-colors hover:text-white">
+        <ArrowDown size={20} aria-hidden="true" />
+      </a>
     </section>
   );
 }
